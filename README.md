@@ -1,5 +1,7 @@
 # Persian Market Alerts
 
+<img src="assets/bot-icon.jpg" width="104" height="104" alt="Persian Market Alerts bot icon">
+
 A Persian-language Telegram bot for tracking Iranian currency, precious metals and USDT. The hosted edition runs on Cloudflare Workers. Telegram delivers chat updates over HTTPS, Cloudflare D1 stores price targets, and a scheduled Worker checks them every five minutes. Your computer can be turned off after deployment.
 
 ## Inside Telegram
@@ -43,3 +45,7 @@ The tests cover localized amounts, unit conversion, alert thresholds, unsigned w
 | `main.py`, `database.py`, `test.py` | Original local polling bot and manual feed probe |
 
 The legacy Python bot reads its token from the `BOT_TOKEN` environment variable and uses its own local SQLite database. The hosted edition starts with an empty alert list. Stop polling before registering a webhook for the same bot.
+
+## License
+
+Released under the [MIT License](LICENSE).
