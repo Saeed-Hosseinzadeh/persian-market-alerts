@@ -1,0 +1,9 @@
+.dev.vars*
+.env*
+*.db
+*.db-*
+__pycache__/
+.idea/
+.wrangler/
+node_modules/
+عکس/
