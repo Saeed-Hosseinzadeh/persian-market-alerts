@@ -25,9 +25,11 @@ export async function handle(update, env) {
   if (cb) await telegram(env, "answerCallbackQuery", { callback_query_id: cb.id });
   const action = cb?.data ?? msg.text?.trim().replace(/^\//, "");
   if (action === "prices") {
-    const prices = await quotes();
+    const board = {};
+    const prices = await quotes(board);
     const lines = Object.entries(assets).map(([id, name]) =>
-      name + " · " + (prices[id] ? number(prices[id]) : "در دسترس نیست"));
+      name + " · " + (prices[id] ? number(prices[id]) : "در دسترس نیست") +
+      (id === "usdt" && board.source ? " · " + board.source : ""));
     const time = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", timeStyle: "short" }).format(new Date());
     return send("قیمت‌ها به تومان · زمان استعلام " + time + " تهران\n\n" + lines.join("\n"),
       [[button("🔄 به‌روزرسانی", "prices"), button("منو", "start")]]);

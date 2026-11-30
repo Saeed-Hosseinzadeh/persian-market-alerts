@@ -30,16 +30,36 @@ export function marketQuotes(current = {}) {
   return prices;
 }
 
-export async function quotes() {
+export function exchangeAmount(value) {
+  const clean = String(value ?? "").trim();
+  if (!/^\d+(?:\.\d+)?$/.test(clean)) return null;
+  const price = Math.round(Number(clean));
+  return Number.isSafeInteger(price) && price > 0 ? price : null;
+}
+
+export async function quotes(board) {
   const [market, book] = await Promise.all([json("https://call5.tgju.org/ajax.json"),
     json("https://api.wallex.ir/v1/depth?symbol=USDTTMN")]);
   const prices = marketQuotes(market?.current);
-  const wallex = amount(book?.result?.ask?.[0]?.price);
-  if (wallex) prices.usdt = wallex;
+  const wallex = exchangeAmount(book?.result?.ask?.[0]?.price);
+  if (wallex) {
+    prices.usdt = wallex;
+    if (board) board.source = "والکس";
+  }
   else {
     const backup = await json("https://api.nobitex.ir/v2/orderbook/USDTIRT");
-    const rial = amount(backup?.asks?.[0]?.[0]);
-    if (rial >= 10) prices.usdt = Math.floor(rial / 10);
+    const rial = exchangeAmount(backup?.asks?.[0]?.[0]);
+    if (rial >= 10) {
+      prices.usdt = Math.floor(rial / 10);
+      if (board) board.source = "نوبیتکس";
+    } else if (board) {
+      const reference = market?.current?.["crypto-tether-irr"];
+      const quote = amount(reference?.p);
+      if (quote >= 10 && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(reference?.ts)) {
+        prices.usdt = Math.floor(quote / 10);
+        board.source = "آخرین نرخ مرجع TGJU · " + reference.ts;
+      }
+    }
   }
   return prices;
 }

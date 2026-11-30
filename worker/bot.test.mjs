@@ -64,3 +64,17 @@ test("create, list, scope deletion, retry failed notification and consume once",
   const sent = calls.length;
   await check(env); assert.equal(calls.length,sent);
 });
+
+test("decimal exchange asks and dated display-only reference", async t => {
+  const { quotes } = await import("./market.mjs");
+  let ask = "298839.00000000";
+  t.mock.method(globalThis, "fetch", async url => Response.json(url.includes("wallex")
+    ? {result:{ask:[{price:ask}]}} : url.includes("tgju")
+    ? {current:{"crypto-tether-irr":{p:"2,987,960",ts:"2026-11-30 00:00:00"}}} : {}));
+  assert.equal((await quotes()).usdt,298839);
+  ask = null;
+  const board = {};
+  assert.equal((await quotes(board)).usdt,298796);
+  assert.match(board.source,/2026-11-30/);
+  assert.equal((await quotes()).usdt,undefined);
+});
