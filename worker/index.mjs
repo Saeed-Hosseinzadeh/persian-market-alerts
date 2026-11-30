@@ -2,8 +2,8 @@ import { assets, amount, matches, quotes } from "./market.mjs";
 
 const button = (text, callback_data, style = "primary") => ({ text, callback_data, style });
 const markets = {
-  fx: { title: "💱 ارزهای رایج", ids: ["usd","eur","aed","try","cny","gbp","cad","aud","chf"] },
-  crypto: { title: "🪙 رمزارزها", ids: ["usdt","btc","eth","sol","xrp","doge","ada","trx"] },
+  fx: { title: "💵 ارزهای رایج", ids: ["usd","eur","aed","try","cny","gbp","cad","aud","chf"] },
+  crypto: { title: "📈 رمزارزها", ids: ["usdt","btc","eth","sol","xrp","doge","ada","trx"] },
   metals: { title: "🏅 طلا، سکه و نقره", ids: ["gold_18","gold_24","coin_full","coin_half","coin_quarter","silver"] }
 };
 const home = button("⌂  منوی اصلی", "start");
@@ -52,9 +52,9 @@ export async function handle(update, env) {
     const prices = await quotes(board);
     const lines = market.ids.map(key => assets[key] + "   ·   " +
       (prices[key] ? number(prices[key]) : "در دسترس نیست"));
-    const time = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", timeStyle: "short" }).format(new Date());
+    const time = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
     const source = id === "crypto" && board.source ? "\n\nمنبع تتر · " + board.source : "";
-    return send(market.title + "\nبه تومان   •   " + time + " تهران\n\n" + lines.join("\n\n") + source,
+    return send(market.title + "\n\nواحد قیمت: تومان\nزمان استعلام به وقت تهران: \u2066" + time + "\u2069\n\n" + lines.join("\n\n") + source,
       [[button("⟳  تازه‌سازی", action), button("🔔 هشدار", "alert:" + id, "success")], [back, home]]);
   }
   if (cb && action.startsWith("asset:")) {
@@ -90,7 +90,7 @@ export async function handle(update, env) {
       chat, targetContext[1], targetContext[2], target, chat).run();
     return send(result.meta.changes ? "هشدار ثبت شد ✅" : "هشدار تکراری است یا به سقف ۲۰ هشدار رسیده‌ای.");
   }
-  return send("📊  دیدبان بازار ایران\n\nنرخ ارز، رمزارز و طلا را ببین یا برای قیمت دلخواهت هشدار بساز.\n\n🕒  بررسی هشدارها هر ۵ دقیقه");
+  return send("📊  نرخ‌بان\n\nنرخ ارز، رمزارز و طلا را ببین یا برای قیمت دلخواهت هشدار بساز.\n\n🕒  بررسی هشدارها هر ۵ دقیقه");
 }
 
 export async function check(env) {

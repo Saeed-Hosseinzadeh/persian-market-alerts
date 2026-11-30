@@ -1,6 +1,6 @@
-# Persian Market Alerts
+# Nerkhban | نرخ‌بان
 
-<img src="assets/bot-icon.jpg" width="104" height="104" alt="Persian Market Alerts bot icon">
+<img src="assets/bot-icon.jpg" width="104" height="104" alt="Nerkhban bot icon">
 
 A Persian-language Telegram bot for tracking Iranian currency, precious metals and USDT. The hosted edition runs on Cloudflare Workers. Telegram delivers chat updates over HTTPS, Cloudflare D1 stores price targets, and a scheduled Worker checks them every five minutes. Your computer can be turned off after deployment.
 
