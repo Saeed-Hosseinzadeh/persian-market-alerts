@@ -78,3 +78,24 @@ test("decimal exchange asks and dated display-only reference", async t => {
   assert.match(board.source,/2026-11-30/);
   assert.equal((await quotes()).usdt,undefined);
 });
+
+test("market menus edit one message and expose each alert asset once", async t => {
+  const { assets } = await import("./market.mjs");
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    if (url.includes("telegram.org")) calls.push({url, body: JSON.parse(opts.body)});
+    return Response.json({ok:true});
+  });
+  const click = data => handle({callback_query:{id:"q",data,message:{message_id:7,chat:{id:123,type:"private"}}}}, {});
+  const selected = [];
+  for (const id of ["fx","crypto","metals"]) {
+    await click("alert:" + id);
+    const buttons = calls.at(-1).body.reply_markup.inline_keyboard.flat();
+    selected.push(...buttons.map(b => b.callback_data).filter(v => v.startsWith("asset:")).map(v => v.slice(6)));
+    await click("prices:" + id);
+    assert.ok(calls.at(-1).url.endsWith("/editMessageText"));
+    assert.equal(calls.at(-1).body.message_id,7);
+    assert.ok(calls.at(-1).body.reply_markup.inline_keyboard.flat().some(b => b.callback_data === "alert:" + id));
+  }
+  assert.deepEqual(selected.sort(),Object.keys(assets).sort());
+});
