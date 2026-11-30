@@ -7,7 +7,7 @@ A Persian-language Telegram bot for tracking Iranian currency, precious metals a
 | Action | What you get |
 | --- | --- |
 | `/start` | Open the Persian navigation menu. |
-| `/prices` | View nine assets in toman, see the Tehran retrieval time, and refresh the board. |
+| `/prices` | View 23 assets in toman, see the Tehran retrieval time, and refresh the board. |
 | `/alert` | Choose an asset and direction, then reply to the prompt with a target. Persian, Arabic and Latin digits are supported. |
 | `/alerts` | Review active targets and delete an individual alert. |
 
@@ -15,7 +15,7 @@ For example, select **دلار آمریکا**, choose **پایین‌تر یا �
 
 ## Market coverage
 
-TGJU supplies USD, EUR, 18- and 24-karat gold, full, half and quarter coins, and silver. Quotes are converted from rial to toman. USDT uses the lowest ask returned by Wallex, with the Nobitex order book as a fallback. The board shows the time the bot checked the feeds. Individual instruments can carry an earlier market quote, especially outside trading hours. Unavailable instruments are marked individually and skipped during alert evaluation.
+TGJU supplies USD, EUR, AED, TRY, CNY, GBP, CAD, AUD, CHF, BTC, ETH, SOL, XRP, DOGE, ADA, TRX, 18- and 24-karat gold, full, half and quarter coins, and silver. Quotes are converted from rial to toman. USDT uses the lowest ask returned by Wallex, with the Nobitex order book as a fallback. The board shows the time the bot checked the feeds. Individual instruments can carry an earlier market quote, especially outside trading hours. Unavailable instruments are marked individually and skipped during alert evaluation.
 
 ## Deploy and operate
 

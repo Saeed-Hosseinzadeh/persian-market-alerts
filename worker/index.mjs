@@ -102,6 +102,7 @@ export async function check(env) {
 export default {
   async fetch(request, env) {
     const path = new URL(request.url).pathname;
+    if (path === "/prices" && request.method === "GET") return Response.json(await quotes({}));
     if (path === "/health") return Response.json({status:"ok"});
     if (path !== "/telegram" || request.method !== "POST") return new Response(null,{status:404});
     if (!env.WEBHOOK_SECRET || request.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.WEBHOOK_SECRET)

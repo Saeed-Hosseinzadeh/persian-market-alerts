@@ -1,9 +1,38 @@
 export const assets = {
+  aed: "درهم امارات",
+  try: "لیر ترکیه",
+  cny: "یوان چین",
+  gbp: "پوند انگلیس",
+  cad: "دلار کانادا",
+  aud: "دلار استرالیا",
+  chf: "فرانک سوئیس",
+  btc: "بیت‌کوین",
+  eth: "اتریوم",
+  sol: "سولانا",
+  xrp: "ریپل",
+  doge: "دوج‌کوین",
+  ada: "کاردانو",
+  trx: "ترون",
   usd: "دلار آمریکا", eur: "یورو", usdt: "تتر", gold_18: "طلای ۱۸ عیار",
   gold_24: "طلای ۲۴ عیار", coin_full: "سکه تمام", coin_half: "نیم سکه",
   coin_quarter: "ربع سکه", silver: "نقره"
 };
-const keys = { usd: "price_dollar_rl", eur: "price_eur", gold_18: "geram18",
+const keys = {
+  aed: "price_aed",
+  try: "price_try",
+  cny: "price_cny",
+  gbp: "price_gbp",
+  cad: "price_cad",
+  aud: "price_aud",
+  chf: "price_chf",
+  btc: "crypto-bitcoin-irr",
+  eth: "crypto-ethereum-irr",
+  sol: "crypto-solana-irr",
+  xrp: "crypto-ripple-irr",
+  doge: "crypto-dogecoin-irr",
+  ada: "crypto-cardano-irr",
+  trx: "crypto-tron-irr",
+  usd: "price_dollar_rl", eur: "price_eur", gold_18: "geram18",
   gold_24: "geram24", coin_full: "sekee", coin_half: "nim", coin_quarter: "rob", silver: "silver_999" };
 
 export function amount(value) {
