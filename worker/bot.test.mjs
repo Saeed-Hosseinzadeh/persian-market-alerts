@@ -99,3 +99,19 @@ test("market menus edit one message and expose each alert asset once", async t =
   }
   assert.deepEqual(selected.sort(),Object.keys(assets).sort());
 });
+
+test("persistent bottom keyboard opens the same markets as the price command", async t => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (_, opts) => {
+    calls.push(JSON.parse(opts.body));
+    return Response.json({ok:true});
+  });
+  const message = text => handle({message:{chat:{id:123,type:"private"},text}}, {});
+  await message("/start");
+  const menu = calls.at(-1).reply_markup;
+  assert.equal(menu.is_persistent,true);
+  assert.equal(menu.keyboard.flat().length,3);
+  await message(menu.keyboard[0][0].text);
+  const rows = calls.at(-1).reply_markup.inline_keyboard;
+  assert.deepEqual(rows.flat().map(b => b.callback_data),["prices:fx","prices:crypto","prices:metals"]);
+});

@@ -6,9 +6,14 @@ const markets = {
   crypto: { title: "📈 رمزارزها", ids: ["usdt","btc","eth","sol","xrp","doge","ada","trx"] },
   metals: { title: "🏅 طلا، سکه و نقره", ids: ["gold_18","gold_24","coin_full","coin_half","coin_quarter","silver"] }
 };
-const home = button("⌂  منوی اصلی", "start");
-const menu = [[button("📊 قیمت‌ها", "prices"), button("🔔 هشدار جدید", "alert", "success")],
-  [button("📋 هشدارهای من", "alerts")]];
+const shortcuts = new Map([
+  ["📊 قیمت‌ها", "prices"], ["🔔 هشدار جدید", "alert"], ["📋 هشدارهای من", "alerts"]
+]);
+const [priceKey, alertKey, listKey] = shortcuts.keys();
+const keyboard = {
+  keyboard: [[{ text: priceKey, style: "primary" }, { text: alertKey, style: "success" }], [{ text: listKey }]],
+  resize_keyboard: true, is_persistent: true
+};
 const number = n => n.toLocaleString("fa-IR");
 const directionName = d => d === "up" ? "بالاتر یا مساوی" : "پایین‌تر یا مساوی";
 
@@ -26,16 +31,16 @@ export async function handle(update, env) {
   const msg = cb?.message ?? update.message;
   if (!msg || msg.chat.type !== "private") return;
   const chat = msg.chat.id;
-  const send = (text, rows = menu) => telegram(env, cb?.message?.message_id ? "editMessageText" : "sendMessage", {
-    message_id: cb?.message?.message_id, chat_id: chat, text, reply_markup: { inline_keyboard: rows }
+  const send = (text, rows) => telegram(env, rows && cb?.message?.message_id ? "editMessageText" : "sendMessage", {
+    message_id: rows ? cb?.message?.message_id : undefined, chat_id: chat, text, reply_markup: rows ? { inline_keyboard: rows } : keyboard
   });
   const sql = (query, ...values) => env.DB.prepare(query).bind(...values);
   if (cb) await telegram(env, "answerCallbackQuery", { callback_query_id: cb.id });
-  const action = cb?.data ?? msg.text?.trim().replace(/^\//, "");
+  const action = cb?.data ?? shortcuts.get(msg.text) ?? msg.text?.trim().replace(/^\//, "");
   if (action === "prices" || action === "alert") {
     const rows = Object.entries(markets).map(([id, market]) => [button(market.title, action + ":" + id)]);
     const title = action === "prices" ? "📊  تابلوی قیمت‌ها" : "🔔  ساخت هشدار قیمت";
-    return send(title + "\n\nبازار موردنظرت را انتخاب کن.", [...rows, [home]]);
+    return send(title + "\n\nبازار موردنظرت را انتخاب کن.", rows);
   }
   const section = /^(prices|alert):(fx|crypto|metals)$/.exec(action);
   if (section) {
@@ -46,7 +51,7 @@ export async function handle(update, env) {
       const options = market.ids.map(key => button(assets[key], "asset:" + key));
       const rows = [];
       while (options.length) rows.push(options.splice(0, 2));
-      return send(market.title + "\n\nبرای کدام دارایی هشدار می‌خواهی؟", [...rows, [back, home]]);
+      return send(market.title + "\n\nبرای کدام دارایی هشدار می‌خواهی؟", [...rows, [back]]);
     }
     const board = {};
     const prices = await quotes(board);
@@ -55,14 +60,14 @@ export async function handle(update, env) {
     const time = new Intl.DateTimeFormat("fa-IR", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
     const source = id === "crypto" && board.source ? "\n\nمنبع تتر · " + board.source : "";
     return send(market.title + "\n\nواحد قیمت: تومان\nزمان استعلام به وقت تهران: \u2066" + time + "\u2069\n\n" + lines.join("\n\n") + source,
-      [[button("⟳  تازه‌سازی", action), button("🔔 هشدار", "alert:" + id, "success")], [back, home]]);
+      [[button("⟳  تازه‌سازی", action), button("🔔 هشدار", "alert:" + id, "success")], [back]]);
   }
   if (cb && action.startsWith("asset:")) {
     const asset = action.slice(6);
     if (!Object.hasOwn(assets, asset)) return;
     const group = Object.keys(markets).find(id => markets[id].ids.includes(asset));
     return send("🔔  " + assets[asset] + "\n\nچه زمانی خبرت کنم؟", [["up","down"].map(d =>
-      button((d === "up" ? "↗ " : "↘ ") + directionName(d), "set:" + asset + ":" + d, "success")), [button("‹  انتخاب دارایی", "alert:" + group), home]]);
+      button((d === "up" ? "↗ " : "↘ ") + directionName(d), "set:" + asset + ":" + d, "success")), [button("‹  انتخاب دارایی", "alert:" + group)]]);
   }
   if (cb && action.startsWith("set:")) {
     const [, asset, direction] = action.split(":");
